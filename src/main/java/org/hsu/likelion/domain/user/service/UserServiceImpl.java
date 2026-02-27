@@ -9,6 +9,7 @@ import org.hsu.likelion.domain.user.web.dto.LoginReq;
 import org.hsu.likelion.domain.user.web.dto.LoginRes;
 import org.hsu.likelion.domain.user.web.dto.SignupReq;
 import org.hsu.likelion.domain.user.web.dto.SignupRes;
+import org.hsu.likelion.global.jwt.JwtTokenProvider;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,6 +20,7 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtTokenProvider jwtTokenProvider;
 
     @Override
     public SignupRes signup(SignupReq req) {
@@ -54,7 +56,9 @@ public class UserServiceImpl implements UserService {
             throw new UserException(UserErrorCode.USER_LOGIN_FAILED);
         }
 
+        // 토큰 생성
+        String accessToken = jwtTokenProvider.createAccessToken(user.getId().toString(), user.getRole());
         // 반환
-        return LoginRes.from(user);
+        return new LoginRes(accessToken);
     }
 }
