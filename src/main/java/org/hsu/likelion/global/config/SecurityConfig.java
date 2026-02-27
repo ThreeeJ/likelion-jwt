@@ -25,9 +25,8 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)) // 세션 비활성화
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll() // CORS 프리플라이트 요청 허용
-                        .requestMatchers( // 회원가입 및 로그인 API
-                                "/api/users/signup", "/api/users/login"
-                        ).permitAll() // 모두 허용
+                        .requestMatchers("/api/users/signup", "/api/users/login", "/api/users/everyone").permitAll()
+                        .requestMatchers("/api/users/admin").hasRole("ADMIN")
                         .anyRequest().authenticated() // 그 외 나머지는 인증 필요
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
