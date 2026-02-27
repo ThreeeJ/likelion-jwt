@@ -1,0 +1,60 @@
+package org.hsu.likelion.global.jwt;
+
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import org.hsu.likelion.domain.user.entity.User;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+
+@Getter
+@RequiredArgsConstructor
+public class CustomUserDetails implements UserDetails {
+
+    private final User user;
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        if (user.getRole() == null) {
+            return Collections.emptyList();
+        }
+        String roleAuthority = "ROLE_" + user.getRole().name();
+        return List.of(new SimpleGrantedAuthority(roleAuthority));
+    }
+
+    @Override
+    public String getPassword() {
+        return "";
+    }
+
+    @Override
+    public String getUsername() {
+        return user.getId().toString();
+    }
+
+    // --- 계정 상태 관련 메서드들 (특별한 로직이 없다면 모두 true 반환) ---
+
+    @Override
+    public boolean isAccountNonExpired() {
+        return true; // 계정이 만료되지 않았음
+    }
+
+    @Override
+    public boolean isAccountNonLocked() {
+        return true; // 계정이 잠기지 않았음
+    }
+
+    @Override
+    public boolean isCredentialsNonExpired() {
+        return true; // 자격 증명(비밀번호)이 만료되지 않았음
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return true; // 계정이 활성화됨
+    }
+}
