@@ -49,4 +49,16 @@ public class User extends BaseEntity {
                 .role(UserRole.USER)
                 .build();
     }
+
+    public static User createOAuth(UserProvider provider, String providerId, String email, String name) {
+        return User.builder()
+                .provider(provider)
+                .providerId(providerId)
+                .email(email)
+                .password(null)
+                .name(name)
+                .tier(UserTier.BRONZE)
+                .role(UserRole.USER)
+                .build();
+    }
 }
