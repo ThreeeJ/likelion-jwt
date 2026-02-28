@@ -16,10 +16,15 @@ public class User extends BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
-    private String email;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private UserProvider provider;
+
+    private String providerId;
 
     @Column(nullable = false)
+    private String email;
+
     private String password;
 
     @Column(nullable = false)
@@ -33,8 +38,10 @@ public class User extends BaseEntity {
     @Column(nullable = false)
     private UserRole role;
 
-    public static User create(String email, String password, String name) {
+    public static User createLocal(String email, String password, String name) {
         return User.builder()
+                .provider(UserProvider.LOCAL)
+                .providerId(null)
                 .email(email)
                 .password(password)
                 .name(name)

@@ -2,6 +2,7 @@ package org.hsu.likelion.domain.user.service;
 
 import lombok.RequiredArgsConstructor;
 import org.hsu.likelion.domain.user.entity.User;
+import org.hsu.likelion.domain.user.entity.UserProvider;
 import org.hsu.likelion.domain.user.exception.UserErrorCode;
 import org.hsu.likelion.domain.user.exception.UserException;
 import org.hsu.likelion.domain.user.repository.UserRepository;
@@ -24,8 +25,8 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public SignupRes signup(SignupReq req) {
-        // 이메일 중복 -> 예외 처리
-        if (userRepository.existsByEmail(req.getEmail())) {
+        // 이메일 중복 (LOCAL) -> 예외 처리
+        if (userRepository.existsByEmailAndProvider(req.getEmail(), UserProvider.LOCAL)) {
             throw new UserException(UserErrorCode.USER_DUPLICATE_EMAIL);
         }
 
@@ -33,7 +34,7 @@ public class UserServiceImpl implements UserService {
         String encoded = passwordEncoder.encode(req.getPassword());
 
         // User 엔티티 생성
-        User user = User.create(
+        User user = User.createLocal(
                 req.getEmail(), encoded, req.getName()
         );
 
@@ -47,8 +48,8 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional(readOnly = true)
     public LoginRes login(LoginReq req) {
-        // 이메일 존재 여부 확인 -> 없으면 예외 처리
-        User user = userRepository.findByEmail(req.getEmail())
+        // 이메일 존재 여부 확인 (LOCAL) -> 없으면 예외 처리
+        User user = userRepository.findByEmailAndProvider(req.getEmail(), UserProvider.LOCAL)
                 .orElseThrow(() -> new UserException(UserErrorCode.USER_LOGIN_FAILED));
 
         // 비밀번호 비교 -> 틀리면 예외 처리
